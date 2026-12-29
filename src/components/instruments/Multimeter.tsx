@@ -79,7 +79,7 @@ export const Multimeter: React.FC<MultimeterProps> = ({ snap }) => {
         style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border)' }}
       >
         <div className="flex items-center justify-between text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>
-          <span>OpenLab DMM · True RMS</span>
+          <span>JaX DMM · True RMS</span>
           <span className="font-mono-num" style={{ color: 'var(--ok)' }}>AUTO</span>
         </div>
         <div className="flex items-baseline justify-end gap-2">

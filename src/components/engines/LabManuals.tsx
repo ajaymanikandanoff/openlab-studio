@@ -30,7 +30,7 @@ export const LabManuals: React.FC<LabManualsProps> = ({ snap }) => {
   const handleExportPdf = () => {
     const doc = new jsPDF()
     doc.setFontSize(18)
-    doc.text('OpenLab Studio — Verified Lab Report', 14, 20)
+    doc.text('JaX Studio — Verified Lab Report', 14, 20)
     doc.setFontSize(11)
     doc.text(`Experiment: ${selected.name}`, 14, 32)
     doc.text(`Course Outcome: ${selected.courseOutcome ?? 'CO1'}  |  Difficulty: ${selected.difficulty}`, 14, 39)

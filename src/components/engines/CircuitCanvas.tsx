@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Cpu, Maximize2, Minus, Plus, Waypoints } from 'lucide-react'
+import { Box, Cpu, Maximize2, Minus, Plus, Waypoints } from 'lucide-react'
 import type { ComponentKind, PlacedComponent, Wire, WireEndpoint } from '../../types'
 import { getComponentDef, getPinWorldPos } from '../../data/componentLibrary'
 import { pinKey } from '../../engines/spice/netlist'
@@ -393,6 +393,16 @@ export const CircuitCanvas: React.FC<CircuitCanvasProps> = ({ snap }) => {
           }}
         >
           <Cpu className="w-3.5 h-3.5" /> Breadboard
+        </button>
+        <button
+          onClick={() => setCircuitView('bench3d')}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-colors"
+          style={{
+            backgroundColor: circuitView === 'bench3d' ? 'var(--accent-soft)' : 'transparent',
+            color: circuitView === 'bench3d' ? 'var(--accent)' : 'var(--text-secondary)',
+          }}
+        >
+          <Box className="w-3.5 h-3.5" /> 3D Bench
         </button>
       </div>
 

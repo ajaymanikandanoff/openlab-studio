@@ -1,4 +1,5 @@
 import type { ComponentCategory, ComponentDef, ComponentKind } from '../types'
+import { EXTRA_COMPONENTS } from './extraComponents'
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   sources: 'Sources & Ground',
@@ -917,6 +918,8 @@ export const COMPONENT_LIBRARY: ComponentDef[] = [
     phase: 'behavioral',
   },
 ]
+
+COMPONENT_LIBRARY.push(...EXTRA_COMPONENTS)
 
 const COMPONENT_MAP = new Map<ComponentKind, ComponentDef>()
 for (const def of COMPONENT_LIBRARY) {

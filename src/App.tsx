@@ -7,6 +7,7 @@ import { RightPanel } from './components/shell/RightPanel'
 import { BottomDock } from './components/shell/BottomDock'
 import { CircuitCanvas } from './components/engines/CircuitCanvas'
 import { BreadboardView } from './components/engines/BreadboardView'
+import { Bench3DView } from './components/engines/Bench3DView'
 import { CodeBlocksEditor } from './components/engines/CodeBlocksEditor'
 import { IotDashboard } from './components/engines/IotDashboard'
 import { Robotics3DScene } from './components/engines/Robotics3DScene'
@@ -74,11 +75,9 @@ export function App() {
   const renderMainEngine = () => {
     switch (activeEngine) {
       case 'circuits':
-        return circuitView === 'schematic' ? (
-          <CircuitCanvas snap={snap} />
-        ) : (
-          <BreadboardView snap={snap} />
-        )
+        if (circuitView === 'breadboard') return <BreadboardView snap={snap} />
+        if (circuitView === 'bench3d') return <Bench3DView snap={snap} />
+        return <CircuitCanvas snap={snap} />
       case 'code':
         return <CodeBlocksEditor />
       case 'iot':

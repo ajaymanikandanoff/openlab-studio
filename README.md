@@ -1,33 +1,23 @@
-# OpenLab Studio
+# JaX Studio
 
-A free, open-source, browser-based unified digital engineering laboratory platform combining **SPICE circuit simulation**, **embedded firmware (Monaco + Blockly + `avr8js`)**, **IoT MQTT 3.1.1 telemetry**, **3D mobile robotics**, **6-DOF industrial kinematics**, **PCB layout**, and **automated PDF lab reports** — zero paid APIs, runs 100% locally in the browser.
+**Wire it. Code it. Watch it work.**
 
-## All 6 Phases Complete
+**JaX Studio** is a free, open-source, browser-based unified digital engineering laboratory platform combining **SPICE circuit simulation + 3D Orbit Bench**, **embedded firmware (Monaco + Google Blockly + `avr8js`)**, **IoT MQTT 3.1.1 telemetry**, **3D mobile robotics**, **6-DOF industrial kinematics**, **2D PCB layout**, **AC Bode Plot**, **BYOK AI Lab Mentor**, and **12 OBE Lab Manuals with PDF export** — zero paid APIs, runs 100% locally in your browser.
 
-- ✅ **Phase 1 — Workbench Shell & Unified Orchestrator**
-  - Precision dark engineering & light blueprint themes (`Inter` + `JetBrains Mono`)
-  - Collapsible Component Sidebar, Inspector / Firmware / AI Mentor panel, resizable Instrument Dock
-  - Unified closed-loop `SimulationOrchestrator` decoupled from React renders
-  - Zustand store with Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), IndexedDB auto-persistence, JSON Save/Import
-- ✅ **Phase 2 — Circuit Studio & MNA SPICE Engine**
-  - Pure-TypeScript **Modified Nodal Analysis (MNA)** solver (`SpiceSolverAdapter` ready for optional `ngspice` WASM)
-  - 41-part component library (`R`, `C`, `L`, `POT`, `1N4148`, `Zener`, `LED`, `RGB`, `BJT`, `MOSFET`, `LM741`, logic gates, `HC-SR04`, `DHT22`, `LDR`, `NTC`, `Arduino Uno/Nano/Mega`, `ESP32`, `micro:bit`)
-  - Dual synchronized CAD views: **Vector SVG Schematic Capture** (Manhattan routing, live node voltage tinting) & **830-point Breadboard View**
-  - **Virtual Instruments**: Dual-Channel HTML5 Canvas Oscilloscope, Digital Multimeter (`DCV`/`ACV`/`mA`/`Ω`), Bidirectional UART Serial Monitor, Diagnostics Engine
-  - **Exports**: CSV BOM, KiCad netlist (`.net`), SPICE deck (`.cir`), JSON project
-- ✅ **Phase 3 — Embedded Firmware Studio**
-  - Split **Google Blockly** visual blocks ↔ **Monaco IDE** (Arduino C++ & MicroPython live generation)
-  - `avr8js` (MIT) cycle-accurate ATmega328P bridge + live Flash & Run sync to Circuit pins
-  - 4-channel digital **Logic Analyzer** (`D13`, `D11~ PWM`, `D9 TRIG`, `D10 ECHO`)
-- ✅ **Phase 4 — IoT Telemetry Hub**
-  - Built-in in-browser **MQTT 3.1.1 broker** (wildcard `+`/`#` matcher, retained messages, QoS)
-  - **12 interactive dashboard widgets** including radial gauge, Recharts live line chart, KPI humidity, closed-loop relay toggles, PWM slider, alert banner, compass, moisture tank, retained table, JSON packet inspector & manual publisher
-- ✅ **Phase 5 — 3D Robotics & 6-DOF Industrial Arm**
-  - **Three.js WebGL 2.0** 3D Mobile Robotics Simulator: PID Line Follower (`Kp`/`Ki`/`Kd`), Obstacle Maze, Warehouse AGV, Smart Home (lamp linked live to IoT MQTT Relay 1!), Orbit/Top/Follow cameras
-  - **6-DOF Industrial Arm**: Denavit-Hartenberg (DH) Forward Kinematics, **Damped Least-Squares Jacobian Inverse Kinematics**, reach envelope toggle, and pick-and-place waypoint sequencer
-- ✅ **Phase 6 — PCB Layout, 12 Lab Manuals & PDF Reports**
-  - Interactive **2D PCB Studio**: auto-placed footprints from schematic netlist, airwire ratsnest, `F.Cu`/`B.Cu` auto-router, DRC checks, SVG/JSON export
-  - **12 Lab Manuals** mapped to CO1–CO6 with live rubric checks & one-click **`jsPDF` Lab Report export**
+## Feature Suite
+
+- **Circuit Studio (Schematic · Breadboard · 3D Bench)**
+  - Pure-TypeScript **Modified Nodal Analysis (MNA)** transient solver + complex-impedance **AC Frequency Sweep (Bode Plot)**
+  - **89 virtual components** across Sources, Passives, Semiconductors, Digital Logic, Electromechanical, Sensors, MCUs, and Displays
+  - Synchronized **Vector SVG Schematic**, **830-Point Breadboard**, and interactive **Three.js 3D Circuit Bench**
+  - **Virtual Instruments**: Dual-Channel Oscilloscope, True-RMS Multimeter, AC Bode Plot, 4-Channel Logic Analyzer, Bidirectional UART Serial Monitor, Diagnostics Engine
+  - **Exports**: CSV BOM, KiCad `.net`, SPICE `.cir`, JSON project
+- **Embedded Firmware Studio**: Split **Blockly** visual blocks ↔ **Monaco IDE** (Arduino C++ / MicroPython) + `avr8js` ATmega328P bridge
+- **IoT Telemetry Hub**: In-browser **MQTT 3.1.1 broker** (`+`/`#` wildcards, retained messages) + **12 interactive dashboard widgets**
+- **3D Robotics Simulator**: Three.js `PID Line Follower`, `Obstacle Maze`, `Warehouse AGV`, and `Smart Home` (lamp synced live to IoT Relay 1)
+- **6-DOF Industrial Arm**: Denavit-Hartenberg FK, Damped Least-Squares Jacobian IK, workspace reach envelope, and pick-and-place waypoint sequencer
+- **PCB Layout Studio**: Auto-placed footprints, ratsnest airwires, `F.Cu`/`B.Cu` auto-router, DRC clearance checks, SVG/JSON export
+- **12 Lab Manuals & AI Mentor**: CO1–CO6 rubric auto-check, one-click `jsPDF` lab report export, offline rule engine + optional **BYOK Ollama/OpenAI-compatible** AI Lab Mentor
 
 ## Getting Started
 

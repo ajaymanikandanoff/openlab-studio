@@ -140,7 +140,7 @@ export class SimulationOrchestrator {
     this.lastEchoLogSec = -1
     this.scopeBuffer = []
     this.serialLogs = []
-    this.pushSerial('sys', '[SYS] OpenLab MNA + Virtual MCU reset — 9600 baud ready')
+    this.pushSerial('sys', '[SYS] JaX Studio MNA + Virtual MCU reset — 9600 baud ready')
     this.solver.reset()
     this.runSubStep(0.0002, true)
     this.emit()
@@ -173,7 +173,7 @@ export class SimulationOrchestrator {
     if (this.rafId !== null) return
     this.lastWallMs = performance.now()
     if (this.serialLogs.length === 0) {
-      this.pushSerial('sys', '[SYS] OpenLab Studio v0.2 — MNA SPICE Engine ONLINE')
+      this.pushSerial('sys', '[SYS] JaX Studio v1.0 — MNA SPICE Engine ONLINE')
     }
     this.ensureLoop()
   }

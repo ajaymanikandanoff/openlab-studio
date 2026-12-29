@@ -29,6 +29,11 @@ export const RightPanel: React.FC<RightPanelProps> = ({ snap }) => {
 
   const [mentorQuestion, setMentorQuestion] = useState('')
   const [mentorReplies, setMentorReplies] = useState<{ q: string; a: string }[]>([])
+  const [showByok, setShowByok] = useState(false)
+  const [byokUrl, setByokUrl] = useState(() => localStorage.getItem('jax:ai_url') ?? '')
+  const [byokModel, setByokModel] = useState(() => localStorage.getItem('jax:ai_model') ?? 'llama3')
+  const [byokKey, setByokKey] = useState(() => localStorage.getItem('jax:ai_key') ?? '')
+  const [asking, setAsking] = useState(false)
 
   if (!rightPanelOpen) return null
 
@@ -37,10 +42,57 @@ export const RightPanel: React.FC<RightPanelProps> = ({ snap }) => {
   const selectedDef = selected ? getComponentDef(selected.kind) : null
   const selectedTel = selected ? snap.sim.componentTelemetry[selected.id] : null
 
-  const handleAskMentor = (e: React.FormEvent) => {
+  const saveByok = () => {
+    localStorage.setItem('jax:ai_url', byokUrl.trim())
+    localStorage.setItem('jax:ai_model', byokModel.trim() || 'llama3')
+    localStorage.setItem('jax:ai_key', byokKey.trim())
+    setShowByok(false)
+  }
+
+  const handleAskMentor = async (e: React.FormEvent) => {
     e.preventDefault()
     const q = mentorQuestion.trim()
-    if (!q) return
+    if (!q || asking) return
+    setMentorQuestion('')
+
+    // Optional BYOK Ollama / OpenAI-compatible request
+    if (byokUrl.trim()) {
+      setAsking(true)
+      try {
+        const ctx = `Circuit has ${components.length} parts, ${snap.netlist.nodeCount} nodes, GND=${snap.netlist.hasGround}. Diagnostics: ${snap.diagnostics.map((d) => d.title).join('; ')}`
+        const res = await fetch(byokUrl.trim(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(byokKey.trim() ? { Authorization: `Bearer ${byokKey.trim()}` } : {}),
+          },
+          body: JSON.stringify({
+            model: byokModel.trim() || 'llama3',
+            messages: [
+              { role: 'system', content: `You are JaX Studio AI Lab Mentor. Answer concisely. Live context: ${ctx}` },
+              { role: 'user', content: q },
+            ],
+            stream: false,
+          }),
+        })
+        const data = (await res.json()) as {
+          message?: { content?: string }
+          choices?: { message?: { content?: string } }[]
+        }
+        const reply =
+          data.message?.content ??
+          data.choices?.[0]?.message?.content ??
+          'Connected endpoint returned empty response.'
+        setMentorReplies((prev) => [{ q, a: reply }, ...prev.slice(0, 6)])
+        setAsking(false)
+        return
+      } catch {
+        // Gracefully fall back to deterministic rule engine
+      } finally {
+        setAsking(false)
+      }
+    }
+
     const ql = q.toLowerCase()
     let answer = ''
     if (ql.includes('gnd') || ql.includes('ground') || ql.includes('0v')) {
@@ -53,16 +105,15 @@ export const RightPanel: React.FC<RightPanelProps> = ({ snap }) => {
       answer = led && tel
         ? `${led.label} currently has Vf = ${tel.voltageDrop.toFixed(2)}V and I = ${tel.currentMa.toFixed(2)}mA. For a 5V source and red LED (~1.9V), R = (5 - 1.9) / 0.015 ≈ 207Ω (220Ω standard).`
         : 'No LED found on the active bench. Place an LED and pair it with a 220Ω–330Ω series resistor.'
-    } else if (ql.includes('scope') || ql.includes('wave') || ql.includes('oscilloscope')) {
-      answer = 'Use the bottom Oscilloscope dock to probe any two electrical nodes (CH1 cyan / CH2 orange). Adjust timebase (ms/div) for AC frequency or blink speed.'
+    } else if (ql.includes('scope') || ql.includes('wave') || ql.includes('bode')) {
+      answer = 'Use the bottom Oscilloscope dock for time-domain CH1/CH2 waveforms, or the Bode Plot tab for AC magnitude (dB) and phase (°) sweep!'
     } else {
       const topDiag = snap.diagnostics[0]
       answer = topDiag
-        ? `[Offline Rule Engine] ${topDiag.title}: ${topDiag.detail} (Connect optional local Ollama or BYOK API key in Phase 6 for free-form LLM debugging.)`
-        : 'All nodes converged nominally. Try probing CH1/CH2 or adjusting component values in the Inspector.'
+        ? `[JaX Offline Engine] ${topDiag.title}: ${topDiag.detail}`
+        : 'All nodes converged nominally. Click "Configure BYOK" below to connect local Ollama or any OpenAI-compatible API key.'
     }
     setMentorReplies((prev) => [{ q, a: answer }, ...prev.slice(0, 6)])
-    setMentorQuestion('')
   }
 
   return (
@@ -457,10 +508,55 @@ export const RightPanel: React.FC<RightPanelProps> = ({ snap }) => {
                 Ask
               </button>
             </div>
-            <div className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              <Info className="w-3 h-3" />
-              <span>Offline rule engine · BYOK Ollama/Gemini in Phase 6</span>
+            <div className="flex items-center justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="flex items-center gap-1">
+                <Info className="w-3 h-3" />
+                {byokUrl ? 'BYOK active' : 'Offline rule engine'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowByok((s) => !s)}
+                className="underline hover:text-[var(--accent)]"
+              >
+                {showByok ? 'Close BYOK' : 'Configure BYOK'}
+              </button>
             </div>
+            {showByok && (
+              <div className="pt-1.5 space-y-1.5 text-[10.5px]">
+                <input
+                  value={byokUrl}
+                  onChange={(e) => setByokUrl(e.target.value)}
+                  placeholder="http://localhost:11434/api/chat"
+                  className="w-full px-2 py-1 rounded border font-mono-num"
+                  style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                />
+                <div className="grid grid-cols-2 gap-1">
+                  <input
+                    value={byokModel}
+                    onChange={(e) => setByokModel(e.target.value)}
+                    placeholder="Model (llama3)"
+                    className="px-2 py-1 rounded border font-mono-num"
+                    style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                  />
+                  <input
+                    type="password"
+                    value={byokKey}
+                    onChange={(e) => setByokKey(e.target.value)}
+                    placeholder="API Key (optional)"
+                    className="px-2 py-1 rounded border font-mono-num"
+                    style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={saveByok}
+                  className="w-full py-1 rounded font-medium"
+                  style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
+                >
+                  Save locally
+                </button>
+              </div>
+            )}
           </form>
         </div>
       )}

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { Activity, AlertTriangle, CheckCircle2, Gauge, Terminal, Waves, Wrench } from 'lucide-react'
+import { Activity, AlertTriangle, CheckCircle2, Gauge, Terminal, TrendingUp, Waves, Wrench } from 'lucide-react'
 import type { BottomDockTab } from '../../types'
 import { useLabStore } from '../../store/useLabStore'
 import { orchestrator, type OrchestratorSnapshot } from '../../engines/orchestrator'
@@ -7,6 +7,7 @@ import { Oscilloscope } from '../instruments/Oscilloscope'
 import { Multimeter } from '../instruments/Multimeter'
 import { SerialMonitor } from '../instruments/SerialMonitor'
 import { LogicAnalyzer } from '../instruments/LogicAnalyzer'
+import { BodePlot } from '../instruments/BodePlot'
 
 interface BottomDockProps {
   snap: OrchestratorSnapshot
@@ -49,6 +50,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ snap }) => {
   const tabs: { id: BottomDockTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
     { id: 'oscilloscope', label: 'Oscilloscope', icon: Activity },
     { id: 'multimeter', label: 'Multimeter', icon: Gauge },
+    { id: 'bode', label: 'Bode Plot', icon: TrendingUp },
     { id: 'serial', label: 'Serial Monitor', icon: Terminal },
     { id: 'logic', label: 'Logic Analyzer', icon: Waves },
     { id: 'diagnostics', label: 'Diagnostics', icon: AlertTriangle, badge: errCount + warnCount },
@@ -72,7 +74,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ snap }) => {
 
       {/* Tabs bar */}
       <div
-        className="h-8 shrink-0 flex items-center gap-1 px-2 border-b"
+        className="h-8 shrink-0 flex items-center gap-1 px-2 border-b overflow-x-auto"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         {tabs.map((t) => {
@@ -82,7 +84,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ snap }) => {
             <button
               key={t.id}
               onClick={() => setBottomTab(t.id)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium transition-colors whitespace-nowrap"
               style={{
                 backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
                 color: active ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -110,6 +112,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ snap }) => {
       <div className="flex-1 overflow-hidden">
         {bottomTab === 'oscilloscope' && <Oscilloscope snap={snap} />}
         {bottomTab === 'multimeter' && <Multimeter snap={snap} />}
+        {bottomTab === 'bode' && <BodePlot snap={snap} />}
         {bottomTab === 'serial' && <SerialMonitor snap={snap} />}
         {bottomTab === 'logic' && <LogicAnalyzer snap={snap} />}
         {bottomTab === 'diagnostics' && (
