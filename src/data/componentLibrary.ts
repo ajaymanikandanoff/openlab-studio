@@ -1,5 +1,6 @@
-import type { ComponentCategory, ComponentDef, ComponentKind } from '../types'
+import type { ComponentCategory, ComponentDef, ComponentKind, ComponentSimModel } from '../types'
 import { EXTRA_COMPONENTS } from './extraComponents'
+import { PART_CATALOG_500 } from './partCatalog500'
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   sources: 'Sources & Ground',
@@ -919,10 +920,76 @@ export const COMPONENT_LIBRARY: ComponentDef[] = [
   },
 ]
 
-COMPONENT_LIBRARY.push(...EXTRA_COMPONENTS)
+COMPONENT_LIBRARY.push(...EXTRA_COMPONENTS, ...PART_CATALOG_500)
+
+function inferSimModel(def: ComponentDef): ComponentSimModel {
+  if (def.simModel) return def.simModel
+  const k = def.kind
+  if (k === 'gnd') return { type: 'gnd' }
+  if (k === 'resistor' || k === 'buzzer' || k === 'speaker' || k === 'solenoid' || k === 'fuse') {
+    return { type: 'resistor', ohms: Number(def.defaultProps.resistance ?? 100), propKey: 'resistance' }
+  }
+  if (k === 'dc_motor') return { type: 'resistor', ohms: Number(def.defaultProps.windingR ?? 12), propKey: 'windingR' }
+  if (k === 'capacitor' || k === 'cap_electrolytic') return { type: 'capacitor', propKey: 'capacitanceUf' }
+  if (k === 'inductor') return { type: 'inductor', propKey: 'inductanceMh' }
+  if (k === 'potentiometer' || k === 'trimpot') return { type: 'potentiometer' }
+  if (k === 'vcc_5v') return { type: 'vsource', voltage: 5, rSeries: 0.05 }
+  if (k === 'vcc_3v3') return { type: 'vsource', voltage: 3.3, rSeries: 0.05 }
+  if (k === 'dc_source' || k === 'lab_supply' || k === 'battery' || k === 'lipo_cell' || k === 'solar_panel') {
+    return { type: 'vsource', propKey: 'voltage', rSeries: Number(def.defaultProps.internalR ?? 0) }
+  }
+  if (k === 'ac_source' || k === 'pulse_source') return { type: 'ac_source' }
+  if (k === 'timer_555') return { type: 'pulse', freqHz: 2, duty: 0.5, vHigh: 5 }
+  if (k === 'reg_7805') return { type: 'vsource', voltage: 5, rSeries: 0.1 }
+  if (k === 'diode' || k === 'diode_1n4007' || k === 'schottky') {
+    return {
+      type: 'diode',
+      isVal: k === 'schottky' ? 1e-5 : 2.52e-9,
+      nVt: k === 'schottky' ? 0.036 : 1.752 * 0.02585,
+    }
+  }
+  if (k === 'zener') return { type: 'zener', vz: Number(def.defaultProps.vz ?? 5.1) }
+  if (k === 'led') return { type: 'led', color: String(def.defaultProps.color ?? '#ef4444') }
+  if (k === 'rgb_led') return { type: 'rgb_led' }
+  if (k === 'bjt_npn') return { type: 'bjt_npn', beta: Number(def.defaultProps.beta ?? 100) }
+  if (k === 'bjt_pnp') return { type: 'bjt_pnp', beta: Number(def.defaultProps.beta ?? 100) }
+  if (k === 'mosfet_n' || k === 'igbt') return { type: 'mosfet_n', vth: Number(def.defaultProps.vth ?? 2), rdsOn: Number(def.defaultProps.rdsOn ?? 0.05) }
+  if (k === 'mosfet_p') return { type: 'mosfet_p', vth: 2, rdsOn: 0.1 }
+  if (k === 'opamp') return { type: 'opamp', gain: Number(def.defaultProps.gain ?? 100000), vSat: Number(def.defaultProps.vSat ?? 13.5) }
+  if (k === 'pushbutton' || k === 'switch') return { type: 'switch' }
+  if (k === 'relay') return { type: 'relay', coilR: 70, tripV: 3.0 }
+  if (k === 'ldr') return { type: 'ldr' }
+  if (k === 'thermistor') return { type: 'ntc', r0: 10000, beta: 3950 }
+  if (k === 'hcsr04') return { type: 'hcsr04' }
+  if (k === 'gate_and') return { type: 'logic_gate', op: 'AND' }
+  if (k === 'gate_or') return { type: 'logic_gate', op: 'OR' }
+  if (k === 'gate_not') return { type: 'logic_gate', op: 'NOT' }
+  if (k === 'gate_nand') return { type: 'logic_gate', op: 'NAND' }
+  if (k === 'gate_nor') return { type: 'logic_gate', op: 'NOR' }
+  if (k === 'gate_xor') return { type: 'logic_gate', op: 'XOR' }
+  if (k === 'gate_xnor') return { type: 'logic_gate', op: 'XNOR' }
+  if (k === 'dht11' || k === 'dht22') {
+    return { type: 'sensor_analog', propKey: 'temperatureC', minIn: -10, maxIn: 80, minV: 0.2, maxV: 4.5, outPin: 'DATA' }
+  }
+  if (k === 'pir_sensor') return { type: 'sensor_digital', propKey: 'motion', vHigh: 5, outPin: 'OUT' }
+  if (k === 'ir_obstacle') return { type: 'sensor_digital', propKey: 'detected', vHigh: 5, outPin: 'OUT' }
+  if (k === 'flame_sensor') return { type: 'sensor_digital', propKey: 'flameDetected', vHigh: 5, outPin: 'DO' }
+  if (k === 'hall_sensor') return { type: 'sensor_digital', propKey: 'magnetNear', vHigh: 5, outPin: 'OUT' }
+  if (k === 'mq2_gas') return { type: 'sensor_analog', propKey: 'ppm', minIn: 10, maxIn: 1000, minV: 0.3, maxV: 4.8, outPin: 'AO' }
+  if (k === 'soil_moisture') return { type: 'sensor_analog', propKey: 'moisturePct', minIn: 0, maxIn: 100, minV: 0.5, maxV: 4.6, invert: true, outPin: 'AO' }
+  if (k === 'rain_sensor') return { type: 'sensor_analog', propKey: 'wetnessPct', minIn: 0, maxIn: 100, minV: 0.4, maxV: 4.8, invert: true, outPin: 'AO' }
+  if (k === 'sound_sensor') return { type: 'sensor_analog', propKey: 'dbLevel', minIn: 20, maxIn: 110, minV: 0.2, maxV: 4.8, outPin: 'AO' }
+  if (k === 'ir_array') return { type: 'sensor_analog', propKey: 'lineOffset', minIn: -2, maxIn: 2, minV: 0.2, maxV: 4.8, outPin: 'OUT' }
+  if (k === 'bmp280') return { type: 'sensor_analog', propKey: 'pressureHpa', minIn: 900, maxIn: 1100, minV: 0.5, maxV: 4.5, outPin: 'SDA' }
+  if (k === 'mpu6050') return { type: 'sensor_analog', propKey: 'pitchDeg', minIn: -90, maxIn: 90, minV: 0.2, maxV: 3.1, outPin: 'SDA' }
+  if (k === 'acs712') return { type: 'vsource', voltage: 2.5, rSeries: 100 }
+  if (def.category === 'mcus') return { type: 'mcu', vcc: Number(def.defaultProps.vcc ?? 5) }
+  return { type: 'resistor', ohms: 10000 }
+}
 
 const COMPONENT_MAP = new Map<ComponentKind, ComponentDef>()
 for (const def of COMPONENT_LIBRARY) {
+  def.simModel = inferSimModel(def)
   COMPONENT_MAP.set(def.kind, def)
 }
 

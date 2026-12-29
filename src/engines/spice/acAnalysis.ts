@@ -1,4 +1,5 @@
 import type { Netlist, PlacedComponent } from '../../types'
+import { getComponentDef } from '../../data/componentLibrary'
 import { pinKey } from './netlist'
 
 export interface AcSweepPoint {
@@ -153,14 +154,15 @@ export function runAcSweep(
     })
 
     for (const c of components) {
-      if (c.kind === 'resistor') {
-        const R = Math.max(0.1, Number(c.props.resistance ?? 1000))
+      const m = getComponentDef(c.kind).simModel
+      if (m?.type === 'resistor') {
+        const R = Math.max(0.1, Number(m.propKey ? (c.props[m.propKey] ?? m.ohms ?? 1000) : (m.ohms ?? 1000)))
         stampY(nOf(c.id, 'a'), nOf(c.id, 'b'), { re: 1 / R, im: 0 })
-      } else if (c.kind === 'capacitor' || c.kind === 'cap_electrolytic') {
-        const C = Math.max(1e-12, Number(c.props.capacitanceUf ?? 1) * 1e-6)
+      } else if (m?.type === 'capacitor') {
+        const C = Math.max(1e-12, Number(c.props.capacitanceUf ?? m.uf ?? 1) * 1e-6)
         stampY(nOf(c.id, 'a'), nOf(c.id, 'b'), { re: 0, im: omega * C })
-      } else if (c.kind === 'inductor') {
-        const L = Math.max(1e-9, Number(c.props.inductanceMh ?? 10) * 1e-3)
+      } else if (m?.type === 'inductor') {
+        const L = Math.max(1e-9, Number(c.props.inductanceMh ?? m.mh ?? 10) * 1e-3)
         stampY(nOf(c.id, 'a'), nOf(c.id, 'b'), { re: 0, im: -1 / (omega * L) })
       }
     }

@@ -21,96 +21,35 @@ export type ComponentCategory =
   | 'sensors'
   | 'mcus'
 
-export type ComponentKind =
-  | 'gnd'
-  | 'vcc_5v'
-  | 'vcc_3v3'
-  | 'dc_source'
-  | 'ac_source'
-  | 'pulse_source'
-  | 'battery'
-  | 'lipo_cell'
-  | 'solar_panel'
-  | 'lab_supply'
-  | 'resistor'
-  | 'capacitor'
-  | 'cap_electrolytic'
-  | 'inductor'
-  | 'potentiometer'
-  | 'trimpot'
-  | 'transformer'
-  | 'crystal'
-  | 'fuse'
-  | 'diode'
-  | 'diode_1n4007'
-  | 'schottky'
-  | 'zener'
-  | 'led'
-  | 'rgb_led'
-  | 'bjt_npn'
-  | 'bjt_pnp'
-  | 'mosfet_n'
-  | 'mosfet_p'
-  | 'igbt'
-  | 'scr'
-  | 'opamp'
-  | 'timer_555'
-  | 'reg_7805'
-  | 'optocoupler'
-  | 'gate_and'
-  | 'gate_or'
-  | 'gate_not'
-  | 'gate_nand'
-  | 'gate_nor'
-  | 'gate_xor'
-  | 'gate_xnor'
-  | 'dff'
-  | 'jkff'
-  | 'counter_4bit'
-  | 'shift_74hc595'
-  | 'mux_4to1'
-  | 'seven_seg'
-  | 'pushbutton'
-  | 'switch'
-  | 'spdt_switch'
-  | 'dip_switch'
-  | 'relay'
-  | 'relay_4ch'
-  | 'dc_motor'
-  | 'stepper'
-  | 'servo'
-  | 'bldc_motor'
-  | 'buzzer'
-  | 'speaker'
-  | 'solenoid'
-  | 'hcsr04'
-  | 'dht11'
-  | 'dht22'
-  | 'bmp280'
-  | 'mpu6050'
-  | 'ldr'
-  | 'thermistor'
-  | 'pir_sensor'
-  | 'mq2_gas'
-  | 'ir_obstacle'
-  | 'ir_array'
-  | 'soil_moisture'
-  | 'rain_sensor'
-  | 'flame_sensor'
-  | 'sound_sensor'
-  | 'hall_sensor'
-  | 'acs712'
-  | 'arduino_uno'
-  | 'arduino_nano'
-  | 'arduino_mega'
-  | 'esp32'
-  | 'esp8266'
-  | 'rpi_pico'
-  | 'stm32_bluepill'
-  | 'microbit'
-  | 'lcd_16x2'
-  | 'oled_ssd1306'
-  | 'neopixel_ring'
+export type ComponentKind = string
+
+export type ComponentSimModel =
+  | { type: 'gnd' }
+  | { type: 'resistor'; ohms?: number; propKey?: string }
+  | { type: 'capacitor'; uf?: number; propKey?: string }
+  | { type: 'inductor'; mh?: number; propKey?: string }
+  | { type: 'potentiometer' }
+  | { type: 'vsource'; voltage?: number; rSeries?: number; propKey?: string }
+  | { type: 'ac_source'; waveform?: 'sine' | 'square' | 'triangle' }
+  | { type: 'pulse'; freqHz?: number; duty?: number; vHigh?: number }
+  | { type: 'diode'; isVal?: number; nVt?: number }
+  | { type: 'zener'; vz?: number }
+  | { type: 'led'; color?: string }
+  | { type: 'rgb_led' }
+  | { type: 'bjt_npn'; beta?: number }
+  | { type: 'bjt_pnp'; beta?: number }
+  | { type: 'mosfet_n'; vth?: number; rdsOn?: number }
+  | { type: 'mosfet_p'; vth?: number; rdsOn?: number }
+  | { type: 'opamp'; gain?: number; vSat?: number }
+  | { type: 'switch' }
+  | { type: 'relay'; coilR?: number; tripV?: number }
+  | { type: 'logic_gate'; op: 'AND' | 'OR' | 'NOT' | 'NAND' | 'NOR' | 'XOR' | 'XNOR' }
+  | { type: 'ldr' }
+  | { type: 'ntc'; r0?: number; beta?: number }
+  | { type: 'sensor_analog'; propKey: string; minIn: number; maxIn: number; minV: number; maxV: number; invert?: boolean; outPin?: string }
+  | { type: 'sensor_digital'; propKey: string; vHigh?: number; outPin?: string }
+  | { type: 'hcsr04' }
+  | { type: 'mcu'; vcc: number }
 
 export interface PinDef {
   id: string
@@ -147,6 +86,8 @@ export interface ComponentDef {
   defaultProps: Record<string, number | string | boolean>
   propertySpecs: PropertySpec[]
   phase?: 'live' | 'behavioral'
+  /** Universal electrical physics model consumed directly by the MNA SPICE solver */
+  simModel?: ComponentSimModel
 }
 
 export interface PlacedComponent {

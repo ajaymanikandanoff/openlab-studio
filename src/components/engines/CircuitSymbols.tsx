@@ -44,13 +44,14 @@ interface SymbolProps {
 
 export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, selected }) => {
   const def = getComponentDef(comp.kind)
+  const sm = def.simModel?.type
   const stroke = selected ? 'var(--accent)' : 'var(--symbol-stroke)'
   const fill = 'var(--symbol-fill)'
   const overloaded = Boolean(telemetry?.overloaded)
   const brightness = telemetry?.brightness ?? 0
   const sw = 1.8
 
-  switch (comp.kind) {
+  switch (comp.kind === 'gnd' || comp.kind === 'arduino_uno' || comp.kind === 'arduino_nano' || comp.kind === 'arduino_mega' || comp.kind === 'esp32' || comp.kind === 'microbit' || comp.kind === 'hcsr04' || comp.kind === 'ldr' || comp.kind === 'pushbutton' || comp.kind === 'switch' || comp.kind === 'potentiometer' ? comp.kind : (sm ?? comp.kind)) {
     case 'gnd':
       return (
         <g stroke={stroke} strokeWidth={sw} strokeLinecap="round">
@@ -62,7 +63,7 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
       )
 
     case 'resistor': {
-      const rVal = Number(comp.props.resistance ?? 220)
+      const rVal = Number(comp.props.resistance ?? comp.props.windingR ?? 220)
       const bands = resistorColorBands(rVal)
       return (
         <g>
@@ -136,9 +137,30 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
       )
     }
 
+    case 'vsource':
     case 'dc_source':
     case 'battery':
     case 'lab_supply':
+      if (def.pins.length === 1) {
+        return (
+          <g>
+            <line x1={0} y1={-4} x2={0} y2={GRID_PX} stroke={stroke} strokeWidth={sw} />
+            <circle cx={0} cy={-8} r={6} fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth={1.6} />
+            <text y={-19} textAnchor="middle" fontSize={9.5} fontWeight={600} fontFamily="var(--font-mono)" fill="var(--ok)">
+              {def.shortName}
+            </text>
+          </g>
+        )
+      }
+      if (def.pins[0]?.direction === 'right' || def.pins[0]?.direction === 'left') {
+        return (
+          <g>
+            <rect x={-32} y={-20} width={64} height={40} rx={5} fill={fill} stroke={stroke} strokeWidth={sw} />
+            <text y={-2} textAnchor="middle" fontSize={9.5} fontWeight={600} fontFamily="var(--font-mono)" fill="var(--text-primary)">{def.shortName}</text>
+            <text y={11} textAnchor="middle" fontSize={8.5} fontFamily="var(--font-mono)" fill="var(--ok)">{comp.props.voltage ?? 5}V</text>
+          </g>
+        )
+      }
       return (
         <g>
           <line x1={0} y1={-40} x2={0} y2={-18} stroke={stroke} strokeWidth={sw} />
@@ -176,7 +198,7 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
           <line x1={-40} y1={0} x2={-10} y2={0} stroke={stroke} strokeWidth={sw} />
           <line x1={10} y1={0} x2={40} y2={0} stroke={stroke} strokeWidth={sw} />
           <polygon points="-10,-11 -10,11 10,0" fill={fill} stroke={stroke} strokeWidth={sw} />
-          {comp.kind === 'zener' ? (
+          {sm === 'zener' ? (
             <polyline points="6,-13 10,-11 10,11 14,13" fill="none" stroke={stroke} strokeWidth={2.2} />
           ) : (
             <line x1={10} y1={-11} x2={10} y2={11} stroke={stroke} strokeWidth={2.2} />
@@ -209,7 +231,6 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
             strokeWidth={sw}
           />
           <line x1={10} y1={-11} x2={10} y2={11} stroke={stroke} strokeWidth={2.2} />
-          {/* Light emission arrows */}
           <path d="M2,-13 L8,-20 M8,-20 L4,-19 M8,-20 L7,-16" stroke={brightness > 0.08 ? color : 'var(--text-muted)'} strokeWidth={1.3} fill="none" />
           <path d="M10,-11 L16,-18 M16,-18 L12,-17 M16,-18 L15,-14" stroke={brightness > 0.08 ? color : 'var(--text-muted)'} strokeWidth={1.3} fill="none" />
           <text y={22} textAnchor="middle" fontSize={10} fontFamily="var(--font-mono)" fill={overloaded ? 'var(--err)' : 'var(--text-secondary)'}>
@@ -228,7 +249,7 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
           <line x1={28} y1={0} x2={40} y2={0} stroke={stroke} strokeWidth={sw} />
           <text x={-16} y={-16} fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-primary)">+</text>
           <text x={-16} y={24} fontSize={13} fontFamily="var(--font-mono)" fill="var(--text-primary)">−</text>
-          <text x={-2} y={4} textAnchor="middle" fontSize={9} fontFamily="var(--font-mono)" fill="var(--text-muted)">741</text>
+          <text x={-2} y={4} textAnchor="middle" fontSize={8.5} fontFamily="var(--font-mono)" fill="var(--text-muted)">{def.shortName}</text>
           <text y={-35} textAnchor="middle" fontSize={10} fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {comp.label}
           </text>
@@ -236,6 +257,7 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
       )
 
     case 'bjt_npn':
+    case 'bjt_pnp':
       return (
         <g>
           <circle cx={4} cy={0} r={22} fill={fill} stroke={stroke} strokeWidth={sw} />
@@ -243,7 +265,7 @@ export const ComponentSymbol: React.FC<SymbolProps> = ({ comp, telemetry, select
           <line x1={-4} y1={-12} x2={-4} y2={12} stroke={stroke} strokeWidth={2.5} />
           <polyline points="-4,-6 20,-24 20,-40" fill="none" stroke={stroke} strokeWidth={sw} />
           <polyline points="-4,6 20,24 20,40" fill="none" stroke={stroke} strokeWidth={sw} />
-          <polygon points="15,20 8,19 12,13" fill={stroke} />
+          <polygon points={sm === 'bjt_pnp' ? '5,-13 12,-12 9,-19' : '15,20 8,19 12,13'} fill={stroke} />
           <text x={32} y={4} fontSize={10} fontFamily="var(--font-mono)" fill="var(--text-secondary)">{comp.label}</text>
         </g>
       )

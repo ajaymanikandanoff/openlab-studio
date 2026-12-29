@@ -124,7 +124,7 @@ export const Sidebar: React.FC = () => {
                   </button>
                   {isOpen && (
                     <div className="mt-0.5 space-y-0.5 pl-1">
-                      {items.map((def) => (
+                      {(query.trim() ? items : items.slice(0, 35)).map((def) => (
                         <div
                           key={def.kind}
                           draggable
@@ -156,6 +156,11 @@ export const Sidebar: React.FC = () => {
                           />
                         </div>
                       ))}
+                      {!query.trim() && items.length > 35 && (
+                        <div className="px-2 py-1 text-[10.5px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                          +{items.length - 35} more — search to filter
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
