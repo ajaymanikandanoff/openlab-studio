@@ -99,7 +99,7 @@ export class SimulationOrchestrator {
       sim: this.lastResult,
       diagnostics: this.diagnostics,
       mcuPins: this.mcuPins,
-      scopeSamples: this.scopeBuffer,
+      scopeSamples: this.scopeBuffer.slice(),
       serialLogs: this.serialLogs,
     }
   }
@@ -192,7 +192,7 @@ export class SimulationOrchestrator {
     ]
   }
 
-  private updateMcuState(recordEvents: boolean): void {
+  private updateMcuState(): { blinkChanged: boolean; blinkHigh: boolean } {
     const pins: Record<string, Record<string, McuPinState>> = {}
     const periodSec = Math.max(0.1, (this.firmware.blinkPeriodMs || 500) / 1000)
     const cyclePos = (this.simTimeSec % (periodSec * 2)) / periodSec
@@ -224,33 +224,22 @@ export class SimulationOrchestrator {
           pins[comp.id] = {
             D13: { mode: 'OUTPUT', value: isHigh ? 1 : 0, voltage: d13V },
             D11: { mode: 'OUTPUT', value: isHigh ? duty : 0, voltage: pwmV },
-            D9: { mode: 'OUTPUT', value: (this.simTimeSec * 10) % 1 < 0.05 ? 1 : 0, voltage: (this.simTimeSec * 10) % 1 < 0.05 ? vcc : 0 },
+            D9: {
+              mode: 'OUTPUT',
+              value: (this.simTimeSec * 10) % 1 < 0.05 ? 1 : 0,
+              voltage: (this.simTimeSec * 10) % 1 < 0.05 ? vcc : 0,
+            },
           }
         }
       }
     }
 
     this.mcuPins = pins
-
-    if (recordEvents && Object.keys(pins).length > 0) {
-      if (this.lastBlinkHigh !== blinkHigh) {
-        this.lastBlinkHigh = blinkHigh
-        const led = this.components.find((c) => c.kind === 'led')
-        const ledTel = led ? this.lastResult.componentTelemetry[led.id] : undefined
-        const iStr = ledTel ? `  I=${ledTel.currentMa.toFixed(1)}mA` : ''
-        this.pushSerial(
-          'tx',
-          `D13 → ${blinkHigh ? 'HIGH (5.00V)' : 'LOW  (0.00V)'}${iStr}`,
-        )
-      }
-      const sr = this.components.find((c) => c.kind === 'hcsr04')
-      if (sr && this.firmware.echoEnabled && this.simTimeSec - this.lastEchoLogSec >= 1.5) {
-        this.lastEchoLogSec = this.simTimeSec
-        const dist = Number(sr.props.distanceCm ?? 42)
-        const echoUs = Math.round(dist * 58)
-        this.pushSerial('tx', `HC-SR04: ${dist} cm  (echo=${echoUs} µs)`)
-      }
+    const blinkChanged = Object.keys(pins).length > 0 && this.lastBlinkHigh !== blinkHigh
+    if (blinkChanged) {
+      this.lastBlinkHigh = blinkHigh
     }
+    return { blinkChanged, blinkHigh }
   }
 
   private runSubStep(dt: number, advanceTime: boolean): void {
@@ -258,7 +247,7 @@ export class SimulationOrchestrator {
     if (advanceTime) {
       this.simTimeSec += dt
     }
-    this.updateMcuState(advanceTime)
+    const { blinkChanged, blinkHigh } = this.updateMcuState()
     this.lastResult = this.solver.step(
       this.components,
       this.netlist,
@@ -268,6 +257,23 @@ export class SimulationOrchestrator {
     )
     const elapsed = performance.now() - t0
     this.emaLatencyMs = this.emaLatencyMs * 0.85 + elapsed * 0.15
+
+    // Log serial events AFTER solver step so LED current matches the new pin state
+    if (advanceTime && blinkChanged) {
+      const led = this.components.find((c) => c.kind === 'led')
+      const ledTel = led ? this.lastResult.componentTelemetry[led.id] : undefined
+      const iStr = ledTel ? `  I=${Math.max(0, ledTel.currentMa).toFixed(1)}mA` : ''
+      this.pushSerial('tx', `D13 → ${blinkHigh ? 'HIGH (5.00V)' : 'LOW  (0.00V)'}${iStr}`)
+    }
+    if (advanceTime) {
+      const sr = this.components.find((c) => c.kind === 'hcsr04')
+      if (sr && this.firmware.echoEnabled && this.simTimeSec - this.lastEchoLogSec >= 1.5) {
+        this.lastEchoLogSec = this.simTimeSec
+        const dist = Number(sr.props.distanceCm ?? 42)
+        const echoUs = Math.round(dist * 58)
+        this.pushSerial('tx', `HC-SR04: ${dist} cm  (echo=${echoUs} µs)`)
+      }
+    }
 
     // Record real solved node voltages for Oscilloscope
     if (advanceTime) {

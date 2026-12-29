@@ -40,12 +40,12 @@ interface TopBarProps {
 
 const ENGINE_TABS: { id: EngineTab; label: string; icon: React.ComponentType<{ className?: string }>; ready?: boolean }[] = [
   { id: 'circuits', label: 'Circuits', icon: Activity, ready: true },
-  { id: 'code', label: 'Code & Blocks', icon: FileCode2 },
-  { id: 'iot', label: 'IoT Telemetry', icon: Radio },
-  { id: 'robotics', label: '3D Robotics', icon: Bot },
-  { id: 'arm', label: 'Industrial Arm', icon: Cpu },
-  { id: 'pcb', label: 'PCB Layout', icon: LayoutGrid },
-  { id: 'manuals', label: 'Lab Manuals', icon: FlaskConical },
+  { id: 'code', label: 'Code', icon: FileCode2 },
+  { id: 'iot', label: 'IoT', icon: Radio },
+  { id: 'robotics', label: 'Robotics', icon: Bot },
+  { id: 'arm', label: '6-DOF Arm', icon: Cpu },
+  { id: 'pcb', label: 'PCB', icon: LayoutGrid },
+  { id: 'manuals', label: 'Manuals', icon: FlaskConical },
 ]
 
 export const TopBar: React.FC<TopBarProps> = ({ snap }) => {
@@ -124,7 +124,7 @@ export const TopBar: React.FC<TopBarProps> = ({ snap }) => {
       style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border)' }}
     >
       {/* Left: Brand & Editable Project Name */}
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={toggleSidebar}
           className="btn-icon w-7 h-7"
@@ -149,7 +149,7 @@ export const TopBar: React.FC<TopBarProps> = ({ snap }) => {
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           aria-label="Project name"
-          className="bg-transparent border border-transparent hover:border-[var(--border)] focus:border-[var(--accent)] focus:outline-none rounded px-1.5 py-0.5 text-[12.5px] font-medium truncate w-36 md:w-48"
+          className="bg-transparent border border-transparent hover:border-[var(--border)] focus:border-[var(--accent)] focus:outline-none rounded px-1.5 py-0.5 text-[12px] font-medium truncate w-32 lg:w-44"
           style={{ color: 'var(--text-primary)' }}
         />
       </div>

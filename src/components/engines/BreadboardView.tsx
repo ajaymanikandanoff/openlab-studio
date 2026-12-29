@@ -159,7 +159,8 @@ export const BreadboardView: React.FC<BreadboardViewProps> = ({ snap }) => {
               {bands.map((b, i) => (
                 <rect key={i} x={24 + i * 10} y={2.5} width={4.5} height={15} fill={b} />
               ))}
-              <text x={42} y={-4} textAnchor="middle" fontSize={9} fontFamily="var(--font-mono)" fill="#334155">
+              <rect x={6} y={-20} width={72} height={14} rx={3} fill="#eceae3" stroke="#cbd5e1" strokeWidth={0.8} />
+              <text x={42} y={-10} textAnchor="middle" fontSize={8.5} fontWeight={600} fontFamily="var(--font-mono)" fill="#1e293b">
                 {resistor.label} ({formatEng(Number(resistor.props.resistance ?? 220), 'Ω')})
               </text>
             </g>
@@ -183,7 +184,8 @@ export const BreadboardView: React.FC<BreadboardViewProps> = ({ snap }) => {
                 stroke={ledTel?.overloaded ? '#dc2626' : '#334155'}
                 strokeWidth={1.3}
               />
-              <text x={12} y={-22} textAnchor="middle" fontSize={9} fontFamily="var(--font-mono)" fill="#334155">
+              <rect x={-32} y={-39} width={88} height={14} rx={3} fill="#eceae3" stroke="#cbd5e1" strokeWidth={0.8} />
+              <text x={12} y={-29} textAnchor="middle" fontSize={8.5} fontWeight={600} fontFamily="var(--font-mono)" fill="#1e293b">
                 {led.label} · {Math.max(0, ledTel?.currentMa ?? 0).toFixed(1)}mA
               </text>
             </g>

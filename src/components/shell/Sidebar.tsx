@@ -61,17 +61,17 @@ export const Sidebar: React.FC = () => {
       <div className="flex border-b p-1.5 gap-1" style={{ borderColor: 'var(--border-subtle)' }}>
         <button
           onClick={() => setMode('parts')}
-          className="flex-1 py-1 text-[11.5px] font-medium rounded transition-colors"
+          className="flex-1 py-1 px-1.5 text-[11px] font-medium rounded transition-colors whitespace-nowrap"
           style={{
             backgroundColor: mode === 'parts' ? 'var(--bg-elevated)' : 'transparent',
             color: mode === 'parts' ? 'var(--text-primary)' : 'var(--text-muted)',
           }}
         >
-          Components ({COMPONENT_LIBRARY.length})
+          Parts ({COMPONENT_LIBRARY.length})
         </button>
         <button
           onClick={() => setMode('labs')}
-          className="flex-1 py-1 text-[11.5px] font-medium rounded transition-colors"
+          className="flex-1 py-1 px-1.5 text-[11px] font-medium rounded transition-colors whitespace-nowrap"
           style={{
             backgroundColor: mode === 'labs' ? 'var(--bg-elevated)' : 'transparent',
             color: mode === 'labs' ? 'var(--text-primary)' : 'var(--text-muted)',
