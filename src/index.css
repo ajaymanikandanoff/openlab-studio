@@ -166,6 +166,7 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
 }
 
 /* Google Blockly theme alignment for crisp contrast in Dark & Light modes */
+.blocklyToolbox,
 .blocklyToolboxDiv {
   background-color: var(--bg-panel) !important;
   color: var(--text-primary) !important;
@@ -173,7 +174,8 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   padding: 6px 4px !important;
 }
 
-.blocklyTreeRow {
+.blocklyTreeRow,
+.blocklyToolboxCategory {
   color: var(--text-primary) !important;
   border-radius: 5px !important;
   margin-bottom: 2px !important;
@@ -182,15 +184,18 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   line-height: 20px !important;
 }
 
-.blocklyTreeRow:not(.blocklyTreeSelected):hover {
+.blocklyTreeRow:not(.blocklyTreeSelected):hover,
+.blocklyToolboxCategory:hover {
   background-color: var(--bg-hover) !important;
 }
 
-.blocklyTreeSelected {
+.blocklyTreeSelected,
+.blocklyToolboxSelected {
   background-color: var(--accent-soft) !important;
 }
 
-.blocklyTreeLabel {
+.blocklyTreeLabel,
+.blocklyToolboxCategoryLabel {
   color: var(--text-primary) !important;
   font-family: var(--font-sans) !important;
   font-size: 12px !important;

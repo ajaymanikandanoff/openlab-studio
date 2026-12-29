@@ -305,7 +305,7 @@ export function workspaceToCode(ws: Blockly.WorkspaceSvg, lang: 'cpp' | 'python'
   const loop = generateChain(root.getInputTargetBlock('LOOP'), lang, '  ')
 
   if (lang === 'cpp') {
-    return `// Auto-generated from OpenLab Code Blocks\n#include <Arduino.h>\n\nvoid setup() {\n  Serial.begin(9600);\n${setup}\n}\n\nvoid loop() {\n${loop}\n}\n`
+    return `// Auto-generated from JaX Studio Code Blocks\n#include <Arduino.h>\n\nvoid setup() {\n  Serial.begin(9600);\n${setup}\n}\n\nvoid loop() {\n${loop}\n}\n`
   }
-  return `# Auto-generated from OpenLab Code Blocks (MicroPython)\nimport time\nfrom machine import Pin, PWM\n\n# Setup\n${setup.replace(/^ {2}/gm, '')}\n\nwhile True:\n${loop || '  pass'}\n`
+  return `# Auto-generated from JaX Studio Code Blocks (MicroPython)\nimport time\nfrom machine import Pin, PWM\n\n# Setup\n${setup.replace(/^ {2}/gm, '')}\n\nwhile True:\n${loop || '  pass'}\n`
 }
