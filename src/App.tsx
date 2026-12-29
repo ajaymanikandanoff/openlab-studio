@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import { useLabStore } from './store/useLabStore'
+import { orchestrator, type OrchestratorSnapshot } from './engines/orchestrator'
+import { TopBar } from './components/shell/TopBar'
+import { Sidebar } from './components/shell/Sidebar'
+import { RightPanel } from './components/shell/RightPanel'
+import { BottomDock } from './components/shell/BottomDock'
+import { PhasePreview } from './components/shell/PhasePreview'
+import { CircuitCanvas } from './components/engines/CircuitCanvas'
+import { BreadboardView } from './components/engines/BreadboardView'
+
+export function App() {
+  const {
+    activeEngine,
+    circuitView,
+    components,
+    wires,
+    firmware,
+    scopeCh1Pin,
+    scopeCh2Pin,
+    isRunning,
+    simSpeed,
+    undo,
+    redo,
+    hydrateFromStorage,
+  } = useLabStore()
+
+  const [snap, setSnap] = useState<OrchestratorSnapshot>(() => orchestrator.getSnapshot())
+
+  // Subscribe to throttled orchestrator snapshots and start the unified loop
+  useEffect(() => {
+    const unsubscribe = orchestrator.subscribe(setSnap)
+    void hydrateFromStorage()
+    orchestrator.setRunning(isRunning)
+    orchestrator.setSpeed(simSpeed)
+    orchestrator.start()
+    return () => {
+      unsubscribe()
+      orchestrator.stop()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Keep orchestrator synced whenever circuit topology, firmware params, or scope probes change
+  useEffect(() => {
+    orchestrator.syncCircuit(components, wires, firmware, scopeCh1Pin, scopeCh2Pin)
+  }, [components, wires, firmware, scopeCh1Pin, scopeCh2Pin])
+
+  // Global Undo / Redo shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) {
+          e.preventDefault()
+          redo()
+        } else {
+          e.preventDefault()
+          undo()
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
+  return (
+    <div className="h-screen w-screen flex flex-col overflow-hidden">
+      <TopBar snap={snap} />
+
+      <div className="flex-1 flex overflow-hidden min-h-0">
+        {activeEngine === 'circuits' && <Sidebar />}
+
+        <main className="flex-1 flex flex-col overflow-hidden min-w-0">
+          {activeEngine === 'circuits' ? (
+            circuitView === 'schematic' ? (
+              <CircuitCanvas snap={snap} />
+            ) : (
+              <BreadboardView snap={snap} />
+            )
+          ) : (
+            <PhasePreview tab={activeEngine} />
+          )}
+
+          {activeEngine === 'circuits' && <BottomDock snap={snap} />}
+        </main>
+
+        {activeEngine === 'circuits' && <RightPanel snap={snap} />}
+      </div>
+    </div>
+  )
+}
+
+export default App
