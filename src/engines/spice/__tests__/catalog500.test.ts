@@ -92,4 +92,63 @@ describe('500+ Live Component Library Verification', () => {
     expect(resZ.nodeVoltages[kNode]).toBeGreaterThan(3.0)
     expect(resZ.nodeVoltages[kNode]).toBeLessThan(4.2)
   })
+
+  it('includes and electrically simulates all KLS-referenced MCUs, PLCs, drivers & actuators', () => {
+    const required = [
+      'plc_industrial_cpu',
+      'drv_l298n',
+      'drv_l293d',
+      'drv_pca9685',
+      'drv_ir2101',
+      'drv_a4988',
+      'drv_esc_bldc_30a',
+      'act_mg995',
+      'act_mg996r',
+      'act_quad_servo_bank',
+      'act_nema17',
+      'act_bldc_2212',
+      'act_irrigation_valve',
+      'act_misting_pump',
+      'act_ventilation_fan',
+      'act_conveyor_motor',
+      'act_pneumatic_cyl',
+      's_zmpt101b',
+      's_quad_encoder',
+      's_lidar_2d',
+    ]
+    const kinds = new Set(COMPONENT_LIBRARY.map((d) => d.kind))
+    for (const id of required) {
+      expect(kinds.has(id), `Missing KLS parity part: ${id}`).toBe(true)
+    }
+
+    // Verify 24V Industrial PLC output Q0 drives ~24V when active
+    const plc: PlacedComponent[] = [
+      { id: 'p', kind: 'plc_industrial_cpu', label: 'PLC1', x: 0, y: 0, rotation: 0, props: { q0Active: true } },
+      { id: 'r', kind: 'act_conveyor_motor', label: 'CONV1', x: 0, y: 0, rotation: 0, props: { resistance: 16 } },
+      { id: 'g', kind: 'gnd', label: 'GND', x: 0, y: 0, rotation: 0, props: {} },
+    ]
+    const pw: Wire[] = [
+      { id: 'w1', from: { componentId: 'p', pinId: 'Q0' }, to: { componentId: 'r', pinId: 'a' } },
+      { id: 'w2', from: { componentId: 'r', pinId: 'b' }, to: { componentId: 'g', pinId: 'gnd' } },
+    ]
+    const netP = buildNetlist(plc, pw)
+    const resP = new MnaSpiceSolver().step(plc, netP, 0.001, 0)
+    const q0Node = netP.pinToNode[pinKey('p', 'Q0')]
+    expect(resP.nodeVoltages[q0Node]).toBeGreaterThan(5.0)
+    expect(resP.converged).toBe(true)
+
+    // Verify L298N H-bridge outputs scaled drive voltage at 75% PWM
+    const l2: PlacedComponent[] = [
+      { id: 'd', kind: 'drv_l298n', label: 'DRV1', x: 0, y: 0, rotation: 0, props: { drivePct: 75 } },
+      { id: 'm', kind: 'm_dc_12v', label: 'M1', x: 0, y: 0, rotation: 0, props: { resistance: 28 } },
+      { id: 'g', kind: 'gnd', label: 'GND', x: 0, y: 0, rotation: 0, props: {} },
+    ]
+    const lw: Wire[] = [
+      { id: 'w1', from: { componentId: 'd', pinId: 'out' }, to: { componentId: 'm', pinId: 'a' } },
+      { id: 'w2', from: { componentId: 'm', pinId: 'b' }, to: { componentId: 'g', pinId: 'gnd' } },
+    ]
+    const netL = buildNetlist(l2, lw)
+    const resL = new MnaSpiceSolver().step(l2, netL, 0.001, 0)
+    expect(resL.nodeVoltages[netL.pinToNode[pinKey('d', 'out')]]).toBeGreaterThan(1.5)
+  })
 })

@@ -1,6 +1,7 @@
 import type { ComponentCategory, ComponentDef, ComponentKind, ComponentSimModel } from '../types'
 import { EXTRA_COMPONENTS } from './extraComponents'
 import { PART_CATALOG_500 } from './partCatalog500'
+import { KLS_PARITY_PARTS } from './klsParityParts'
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   sources: 'Sources & Ground',
@@ -920,7 +921,7 @@ export const COMPONENT_LIBRARY: ComponentDef[] = [
   },
 ]
 
-COMPONENT_LIBRARY.push(...EXTRA_COMPONENTS, ...PART_CATALOG_500)
+COMPONENT_LIBRARY.push(...EXTRA_COMPONENTS, ...PART_CATALOG_500, ...KLS_PARITY_PARTS)
 
 function inferSimModel(def: ComponentDef): ComponentSimModel {
   if (def.simModel) return def.simModel
