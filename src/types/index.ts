@@ -233,7 +233,7 @@ export interface FirmwareConfig {
 export interface LabTemplate {
   id: string
   name: string
-  category: 'Circuits' | 'Embedded' | 'Analog' | 'Filters' | 'Digital'
+  category: 'Circuits' | 'Embedded' | 'Analog' | 'Filters' | 'Digital' | 'IoT' | 'Robotics'
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced'
   description: string
   courseOutcome?: string

@@ -40,12 +40,12 @@ interface TopBarProps {
 
 const ENGINE_TABS: { id: EngineTab; label: string; icon: React.ComponentType<{ className?: string }>; ready?: boolean }[] = [
   { id: 'circuits', label: 'Circuits', icon: Activity, ready: true },
-  { id: 'code', label: 'Code', icon: FileCode2 },
-  { id: 'iot', label: 'IoT', icon: Radio },
-  { id: 'robotics', label: 'Robotics', icon: Bot },
-  { id: 'arm', label: '6-DOF Arm', icon: Cpu },
-  { id: 'pcb', label: 'PCB', icon: LayoutGrid },
-  { id: 'manuals', label: 'Manuals', icon: FlaskConical },
+  { id: 'code', label: 'Code', icon: FileCode2, ready: true },
+  { id: 'iot', label: 'IoT', icon: Radio, ready: true },
+  { id: 'robotics', label: 'Robotics', icon: Bot, ready: true },
+  { id: 'arm', label: '6-DOF Arm', icon: Cpu, ready: true },
+  { id: 'pcb', label: 'PCB', icon: LayoutGrid, ready: true },
+  { id: 'manuals', label: 'Manuals', icon: FlaskConical, ready: true },
 ]
 
 export const TopBar: React.FC<TopBarProps> = ({ snap }) => {

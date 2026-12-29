@@ -5,9 +5,14 @@ import { TopBar } from './components/shell/TopBar'
 import { Sidebar } from './components/shell/Sidebar'
 import { RightPanel } from './components/shell/RightPanel'
 import { BottomDock } from './components/shell/BottomDock'
-import { PhasePreview } from './components/shell/PhasePreview'
 import { CircuitCanvas } from './components/engines/CircuitCanvas'
 import { BreadboardView } from './components/engines/BreadboardView'
+import { CodeBlocksEditor } from './components/engines/CodeBlocksEditor'
+import { IotDashboard } from './components/engines/IotDashboard'
+import { Robotics3DScene } from './components/engines/Robotics3DScene'
+import { IndustrialArmScene } from './components/engines/IndustrialArmScene'
+import { PcbCanvas } from './components/engines/PcbCanvas'
+import { LabManuals } from './components/engines/LabManuals'
 
 export function App() {
   const {
@@ -66,6 +71,29 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
 
+  const renderMainEngine = () => {
+    switch (activeEngine) {
+      case 'circuits':
+        return circuitView === 'schematic' ? (
+          <CircuitCanvas snap={snap} />
+        ) : (
+          <BreadboardView snap={snap} />
+        )
+      case 'code':
+        return <CodeBlocksEditor />
+      case 'iot':
+        return <IotDashboard />
+      case 'robotics':
+        return <Robotics3DScene />
+      case 'arm':
+        return <IndustrialArmScene />
+      case 'pcb':
+        return <PcbCanvas snap={snap} />
+      case 'manuals':
+        return <LabManuals snap={snap} />
+    }
+  }
+
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden">
       <TopBar snap={snap} />
@@ -74,17 +102,8 @@ export function App() {
         {activeEngine === 'circuits' && <Sidebar />}
 
         <main className="flex-1 flex flex-col overflow-hidden min-w-0">
-          {activeEngine === 'circuits' ? (
-            circuitView === 'schematic' ? (
-              <CircuitCanvas snap={snap} />
-            ) : (
-              <BreadboardView snap={snap} />
-            )
-          ) : (
-            <PhasePreview tab={activeEngine} />
-          )}
-
-          {activeEngine === 'circuits' && <BottomDock snap={snap} />}
+          {renderMainEngine()}
+          {(activeEngine === 'circuits' || activeEngine === 'code') && <BottomDock snap={snap} />}
         </main>
 
         {activeEngine === 'circuits' && <RightPanel snap={snap} />}

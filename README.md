@@ -1,28 +1,33 @@
 # OpenLab Studio
 
-A free, open-source, browser-based unified digital engineering laboratory platform combining **SPICE circuit simulation**, **embedded firmware**, **IoT MQTT telemetry**, **3D robotics**, and **PCB layout** — zero paid APIs, runs 100% locally in your browser.
+A free, open-source, browser-based unified digital engineering laboratory platform combining **SPICE circuit simulation**, **embedded firmware (Monaco + Blockly + `avr8js`)**, **IoT MQTT 3.1.1 telemetry**, **3D mobile robotics**, **6-DOF industrial kinematics**, **PCB layout**, and **automated PDF lab reports** — zero paid APIs, runs 100% locally in the browser.
 
-## Live Status (Phases 1 & 2 Complete)
+## All 6 Phases Complete
 
-- ✅ **Phase 1 — Workbench Shell & Orchestrator**
+- ✅ **Phase 1 — Workbench Shell & Unified Orchestrator**
   - Precision dark engineering & light blueprint themes (`Inter` + `JetBrains Mono`)
-  - Collapsible Component Sidebar, Inspector/Firmware/AI Mentor panel, and resizable Instrument Dock
-  - Unified closed-loop `SimulationOrchestrator` decoupling heavy solver ticks from React renders (~25 Hz throttled UI snapshots)
-  - Zustand store with Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), IndexedDB auto-persistence, and JSON project Save/Import
+  - Collapsible Component Sidebar, Inspector / Firmware / AI Mentor panel, resizable Instrument Dock
+  - Unified closed-loop `SimulationOrchestrator` decoupled from React renders
+  - Zustand store with Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), IndexedDB auto-persistence, JSON Save/Import
 - ✅ **Phase 2 — Circuit Studio & MNA SPICE Engine**
-  - Pure-TypeScript **Modified Nodal Analysis (MNA)** solver behind a pluggable `SpiceSolverAdapter` (ready for optional `ngspice` / `eecircuit-engine` WASM)
-  - Supports DC/AC sources (sine/square/triangle), resistors (color bands + wattage), capacitors & inductors (Backward Euler companion models), potentiometers, diodes, Zeners, LEDs (current-driven glow & overcurrent warning), NPN BJTs, N-MOSFETs, LM741 op-amps, switches, logic gates, sensors (`HC-SR04`, `DHT22`, `LDR`, `NTC`), and MCUs (`Arduino Uno/Nano/Mega`, `ESP32`, `micro:bit`)
-  - Dual synchronized CAD views: **Vector SVG Schematic Capture** (orthogonal Manhattan wiring, auto junctions, live node voltage tinting, zoom/pan, drag-and-drop) & **830-point Breadboard View**
-  - **Virtual Instruments**: High-DPI Dual-Channel Oscilloscope (CH1/CH2 node probing, Vpp/RMS, timebase, Hold), Digital Multimeter (`DCV`/`ACV`/`mA`/`Ω`), Bidirectional UART Serial Monitor, and Diagnostics Engine with one-click fixes
-  - **Exports**: CSV BOM, KiCad netlist (`.net`), SPICE deck (`.cir`), and JSON project
-  - **6 Verified Lab Templates** (default landing circuit: Arduino Uno Blink + HC-SR04 + Red LED)
-
-## Upcoming Roadmap
-
-- 🔜 **Phase 3**: Embedded Firmware Studio (`@monaco-editor/react`, Google `blockly` → C++/Python, `avr8js` ATmega328P execution, Logic Analyzer)
-- 🔜 **Phase 4**: IoT Telemetry Hub (in-browser MQTT 3.1.1 broker + 12-widget dashboard)
-- 🔜 **Phase 5**: 3D Mobile Robotics (`three` + `@dimforge/rapier3d-compat`) & 6-DOF Industrial Arm (DH parameters, FK, Jacobian IK)
-- 🔜 **Phase 6**: PCB Studio, 12 Lab Manuals, optional BYOK Ollama/Gemini AI Mentor, and PDF Lab Reports (`jspdf`)
+  - Pure-TypeScript **Modified Nodal Analysis (MNA)** solver (`SpiceSolverAdapter` ready for optional `ngspice` WASM)
+  - 41-part component library (`R`, `C`, `L`, `POT`, `1N4148`, `Zener`, `LED`, `RGB`, `BJT`, `MOSFET`, `LM741`, logic gates, `HC-SR04`, `DHT22`, `LDR`, `NTC`, `Arduino Uno/Nano/Mega`, `ESP32`, `micro:bit`)
+  - Dual synchronized CAD views: **Vector SVG Schematic Capture** (Manhattan routing, live node voltage tinting) & **830-point Breadboard View**
+  - **Virtual Instruments**: Dual-Channel HTML5 Canvas Oscilloscope, Digital Multimeter (`DCV`/`ACV`/`mA`/`Ω`), Bidirectional UART Serial Monitor, Diagnostics Engine
+  - **Exports**: CSV BOM, KiCad netlist (`.net`), SPICE deck (`.cir`), JSON project
+- ✅ **Phase 3 — Embedded Firmware Studio**
+  - Split **Google Blockly** visual blocks ↔ **Monaco IDE** (Arduino C++ & MicroPython live generation)
+  - `avr8js` (MIT) cycle-accurate ATmega328P bridge + live Flash & Run sync to Circuit pins
+  - 4-channel digital **Logic Analyzer** (`D13`, `D11~ PWM`, `D9 TRIG`, `D10 ECHO`)
+- ✅ **Phase 4 — IoT Telemetry Hub**
+  - Built-in in-browser **MQTT 3.1.1 broker** (wildcard `+`/`#` matcher, retained messages, QoS)
+  - **12 interactive dashboard widgets** including radial gauge, Recharts live line chart, KPI humidity, closed-loop relay toggles, PWM slider, alert banner, compass, moisture tank, retained table, JSON packet inspector & manual publisher
+- ✅ **Phase 5 — 3D Robotics & 6-DOF Industrial Arm**
+  - **Three.js WebGL 2.0** 3D Mobile Robotics Simulator: PID Line Follower (`Kp`/`Ki`/`Kd`), Obstacle Maze, Warehouse AGV, Smart Home (lamp linked live to IoT MQTT Relay 1!), Orbit/Top/Follow cameras
+  - **6-DOF Industrial Arm**: Denavit-Hartenberg (DH) Forward Kinematics, **Damped Least-Squares Jacobian Inverse Kinematics**, reach envelope toggle, and pick-and-place waypoint sequencer
+- ✅ **Phase 6 — PCB Layout, 12 Lab Manuals & PDF Reports**
+  - Interactive **2D PCB Studio**: auto-placed footprints from schematic netlist, airwire ratsnest, `F.Cu`/`B.Cu` auto-router, DRC checks, SVG/JSON export
+  - **12 Lab Manuals** mapped to CO1–CO6 with live rubric checks & one-click **`jsPDF` Lab Report export**
 
 ## Getting Started
 
@@ -33,27 +38,12 @@ npm install
 npm run dev
 ```
 
-### Run Tests & Production Build
+### Tests, Lint & Build
 
 ```bash
 npm test
+npm run lint
 npm run build
-```
-
-## Architecture
-
-```
-src/
-├── types/                  # Shared domain types across all engines
-├── data/                   # 36+ component library & 6 lab templates
-├── store/                  # Zustand store + Undo/Redo + IndexedDB persistence
-├── engines/
-│   ├── orchestrator.ts     # Unified simulation clock (Netlist → MCU → SPICE → Scope/Serial)
-│   └── spice/              # Union-Find netlist, MNA solver, diagnostics, BOM/KiCad/SPICE exports
-└── components/
-    ├── shell/              # TopBar, Sidebar, RightPanel, BottomDock, PhasePreview
-    ├── engines/            # CircuitCanvas (SVG), CircuitSymbols, BreadboardView
-    └── instruments/        # Oscilloscope (Canvas), Multimeter, SerialMonitor
 ```
 
 ## License

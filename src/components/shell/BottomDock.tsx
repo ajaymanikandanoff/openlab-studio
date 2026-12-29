@@ -6,6 +6,7 @@ import { orchestrator, type OrchestratorSnapshot } from '../../engines/orchestra
 import { Oscilloscope } from '../instruments/Oscilloscope'
 import { Multimeter } from '../instruments/Multimeter'
 import { SerialMonitor } from '../instruments/SerialMonitor'
+import { LogicAnalyzer } from '../instruments/LogicAnalyzer'
 
 interface BottomDockProps {
   snap: OrchestratorSnapshot
@@ -110,16 +111,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({ snap }) => {
         {bottomTab === 'oscilloscope' && <Oscilloscope snap={snap} />}
         {bottomTab === 'multimeter' && <Multimeter snap={snap} />}
         {bottomTab === 'serial' && <SerialMonitor snap={snap} />}
-        {bottomTab === 'logic' && (
-          <div className="h-full flex items-center justify-center p-4 text-center">
-            <div className="space-y-1">
-              <div className="text-[12.5px] font-medium">Logic Analyzer — Phase 3</div>
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                Decodes I2C, SPI, UART, and PWM timing diagrams alongside <code className="font-mono-num">avr8js</code> in Phase 3. Use the Dual-Channel Oscilloscope now to inspect live digital waveforms.
-              </p>
-            </div>
-          </div>
-        )}
+        {bottomTab === 'logic' && <LogicAnalyzer snap={snap} />}
         {bottomTab === 'diagnostics' && (
           <div className="h-full overflow-y-auto p-2.5 space-y-1.5">
             {snap.diagnostics.map((d) => {
